@@ -1,566 +1,499 @@
-{% extends "portfolio_app/base.html" %}
-{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.name }} — {{ profile.title }}</title>
+    <meta name="description" content="{{ profile.bio|truncatewords:30 }}">
 
-{% block title %}{{ profile.name }} — {{ profile.title }}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@500;600;700&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
 
-{% block content %}
+    <style>
+        :root {
+            --paper: #ffffff;
+            --paper-alt: #f6f7f9;
+            --ink: #14171f;
+            --ink-soft: #667085;
+            --line: #e6e8ec;
+            --accent: #0a33ff;
+            --accent-soft: #eef1ff;
+            --btn: #1c1c1c;
+            --wrap: 1180px;
+            --gutter: clamp(20px, 4vw, 76px);
+        }
 
-<style>
-    /* ── FULLSCREEN HERO SECTION ── */
-    .hero {
-        position: relative;
-        width: 100vw;
-        height: 100vh;
-        margin-left: calc(-50vw + 50%);
-        margin-top: -80px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background-color: #050508;
-    }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+        body {
+            font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--paper); color: var(--ink);
+            line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+        }
+        img { display: block; max-width: 100%; }
+        a { color: inherit; }
+        button { font: inherit; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 
-    .hero-bg {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-    }
+        /* ── BUTTONS ── */
+        .pill {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 11px 26px; border-radius: 999px;
+            font-size: 0.82rem; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+            text-decoration: none; border: 1.5px solid var(--btn);
+            transition: background 0.2s, color 0.2s, transform 0.2s; cursor: pointer;
+        }
+        .pill-dark { background: var(--btn); color: #fff; }
+        .pill-dark:hover { background: #000; transform: translateY(-1px); }
+        .pill-line { background: transparent; color: var(--btn); }
+        .pill-line:hover { background: var(--btn); color: #fff; }
+        .pill-sm { padding: 8px 20px; font-size: 0.76rem; }
 
-    .hero-bg img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 25%;
-        filter: grayscale(85%) contrast(110%) brightness(0.4);
-    }
+        /* ── HEADER ── */
+        .site-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
+            padding: 18px var(--gutter);
+        }
+        .brand { display: flex; align-items: center; gap: 6px; text-decoration: none; min-width: 0; }
+        .brand-avatar {
+            width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+            filter: grayscale(1); border: 2px solid var(--ink); flex: none;
+        }
+        .brand-avatar-fallback {
+            width: 52px; height: 52px; border-radius: 50%; flex: none;
+            background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700;
+        }
+        .brand-word {
+            font-family: 'Silkscreen', 'Courier New', monospace; font-weight: 700;
+            font-size: 1.6rem; letter-spacing: 1px; line-height: 1; white-space: nowrap;
+        }
+        .head-right { display: flex; align-items: center; gap: 30px; }
+        .head-nav { display: flex; gap: 26px; }
+        .head-nav a { text-decoration: none; font-size: 0.92rem; color: var(--ink-soft); transition: color 0.2s; }
+        .head-nav a:hover { color: var(--ink); }
 
-    .hero-bg::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at center, rgba(5,5,8,0.2) 0%, rgba(5,5,8,0.85) 80%, #050508 100%);
-    }
+        /* ── HERO ── */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: clamp(24px, 5vw, 70px);
+            align-items: center;
+            min-height: 78vh;
+            padding: 30px var(--gutter) 90px;
+            max-width: 1500px; margin: 0 auto;
+        }
+        .hero-hi { color: var(--ink-soft); font-size: 1.05rem; margin-bottom: 14px; }
+        .hero h1 {
+            font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+            font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 4.3rem);
+            line-height: 1.08; letter-spacing: -0.8px; max-width: 14ch; margin-bottom: 20px;
+        }
+        .hero-sub { color: var(--ink-soft); font-size: 1.05rem; max-width: 52ch; }
+        .hero-actions { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-    .hero-inner {
-        position: relative;
-        z-index: 2;
-        text-align: center;
-        max-width: 900px;
-        padding: 0 20px;
-    }
+        .hero.no-art { grid-template-columns: 1fr; min-height: 60vh; }
+        .hero.no-art .hero-art { display: none; }
+        .hero-art { position: relative; height: clamp(340px, 40vw, 560px); }
+        .art {
+            position: absolute; width: 64%;
+            background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+            box-shadow: 0 28px 60px rgba(20, 23, 31, 0.16);
+        }
+        .art img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+        .art:nth-child(1) { top: 0; left: 0; transform: rotate(-3deg); }
+        .art:nth-child(2) { top: 24%; right: 0; transform: rotate(2.5deg); z-index: 2; }
+        .art:nth-child(3) { bottom: 0; left: 10%; transform: rotate(-1.5deg); z-index: 3; }
 
-    .hero-inner .eyebrow {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 700;
-        letter-spacing: 4px;
-        color: #e2e8f0;
-        margin-bottom: 12px;
-        text-transform: uppercase;
-    }
+        /* browser-style top bar, used on hero collage and project screenshots */
+        .bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: #f1f3f6; border-bottom: 1px solid var(--line); }
+        .bar i { width: 9px; height: 9px; border-radius: 50%; background: #d3d7de; display: block; }
+        .bar i:nth-child(1) { background: #ff6159; }
+        .bar i:nth-child(2) { background: #ffbd2e; }
+        .bar i:nth-child(3) { background: #28c940; }
 
-    .hero-inner h1 {
-        font-size: clamp(3.5rem, 8vw, 6.5rem);
-        font-weight: 900;
-        line-height: 0.95;
-        letter-spacing: -1px;
-        color: #ffffff;
-        text-transform: uppercase;
-        margin: 0 0 10px 0;
-        font-family: system-ui, -apple-system, sans-serif;
-    }
+        /* ── ABOUT ── */
+        .about { padding: clamp(50px, 8vw, 120px) 0; }
+        .about-grid {
+            display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+            gap: clamp(32px, 6vw, 90px); align-items: center;
+        }
+        .about-photo {
+            width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover;
+            filter: grayscale(1) contrast(1.05); background: #9a9d9d;
+        }
+        h2.serif, .about h2 { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; }
+        .about h2 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.15; margin-bottom: 18px; }
+        .about-text { color: var(--ink-soft); max-width: 66ch; }
+        .about-text p + p { margin-top: 10px; }
+        .stats { display: flex; gap: clamp(28px, 5vw, 60px); margin-top: 30px; flex-wrap: wrap; }
+        .stat { display: flex; align-items: baseline; gap: 14px; }
+        .stat-label { color: var(--ink-soft); font-size: 0.95rem; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; }
 
-    .hero-inner h3 {
-        font-size: 1.1rem;
-        font-weight: 500;
-        letter-spacing: 2px;
-        color: #94a3b8;
-        margin-bottom: 15px;
-        text-transform: uppercase;
-    }
+        /* ── SECTION HEADS ── */
+        .section-head { text-align: center; padding: 0 var(--gutter); margin-bottom: clamp(32px, 5vw, 60px); }
+        .section-head h2 { font-family: 'Roboto Slab', Georgia, serif; font-weight: 700; font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-bottom: 8px; }
+        .section-head p { color: var(--ink-soft); }
 
-    .hero-inner .bio {
-        color: #cbd5e1;
-        font-size: 0.95rem;
-        max-width: 550px;
-        margin: 0 auto 30px auto;
-        line-height: 1.6;
-    }
+        /* ── PROJECTS: alternating rows, each with an inline image carousel ── */
+        .work { background: var(--paper-alt); padding: clamp(60px, 8vw, 110px) 0; }
+        .cs-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+            gap: clamp(24px, 5vw, 64px);
+            align-items: center;
+            margin-bottom: clamp(56px, 8vw, 110px);
+        }
+        .cs-row:last-child { margin-bottom: 0; }
+        .cs-row.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+        .cs-row.flip .cs-media { order: 2; }
+        .cs-row.flip .cs-text { order: 1; text-align: right; }
+        .cs-row.flip .cs-links { justify-content: flex-end; }
+        .cs-row.flip .cs-desc { margin-left: auto; }
 
-    .bracket-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        padding: 16px 36px;
-        border-top: 1px solid rgba(255,255,255,0.8);
-        border-bottom: 1px solid rgba(255,255,255,0.8);
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 4px;
-        text-transform: uppercase;
-        transition: all 0.3s ease;
-        position: relative;
-        background: transparent;
-    }
-    .bracket-btn::before,
-    .bracket-btn::after {
-        content: '';
-        position: absolute;
-        top: -1px;
-        bottom: -1px;
-        width: 10px;
-        border: 1px solid rgba(255,255,255,0.8);
-    }
-    .bracket-btn::before { left: -10px; border-right: none; }
-    .bracket-btn::after  { right: -10px; border-left: none; }
-    .bracket-btn:hover {
-        background: rgba(255,255,255,0.12);
-        letter-spacing: 5px;
-        border-color: #ffffff;
-    }
+        .carousel {
+            position: relative; border-radius: 24px; overflow: hidden; background: #0f1218;
+            box-shadow: 0 18px 44px rgba(20, 23, 31, 0.12);
+        }
+        .track {
+            display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        }
+        .track::-webkit-scrollbar { display: none; }
+        .slide {
+            flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always;
+            aspect-ratio: 16 / 10.5; cursor: zoom-in; overflow: hidden;
+        }
+        .slide img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+        .slide.ph {
+            cursor: default; display: grid; place-items: center; text-align: center;
+            background: linear-gradient(135deg, #e9ecf3, #d9dfec); color: #5b6478; padding: 20px;
+        }
+        .slide.ph strong { display: block; font-family: 'Roboto Slab', serif; font-size: 3rem; color: #3d4766; line-height: 1; margin-bottom: 8px; }
+        .c-nav {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 40px; height: 40px; border-radius: 50%; border: 0;
+            background: rgba(255, 255, 255, 0.92); color: #14171f; font-size: 1.1rem; line-height: 1;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 2;
+        }
+        .c-nav:hover { transform: translateY(-50%) scale(1.08); }
+        .c-prev { left: 12px; } .c-next { right: 12px; }
+        .carousel:hover .c-nav, .c-nav:focus-visible { opacity: 1; }
+        @media (hover: none) { .c-nav { opacity: 1; } }
+        .dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 2; pointer-events: none; }
+        .dot { width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.55); transition: width 0.25s, background 0.25s; pointer-events: auto; cursor: pointer; }
+        .dot.on { width: 22px; background: #fff; }
+        .c-count {
+            position: absolute; top: 12px; right: 12px; z-index: 2;
+            background: rgba(10, 12, 18, 0.7); color: #fff; font-size: 0.78rem; font-weight: 500;
+            padding: 4px 12px; border-radius: 999px; pointer-events: none;
+        }
 
-    .about-text { max-width: 68ch; color: var(--text-mid,#ccc); font-size:1rem; }
-    .about-text + .about-text { margin-top:14px; }
-    .empty-note { color: var(--text-dim,#777); font-size:0.85rem; }
+        .cs-kind { color: var(--accent); font-weight: 500; font-size: 0.98rem; }
+        .cs-title { font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 700; line-height: 1.2; margin: 4px 0 10px; }
+        .cs-desc { color: var(--ink-soft); max-width: 52ch; }
+        .cs-links { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .cs-extra { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+        .cs-extra .media-item { border-radius: 14px; overflow: hidden; }
+        .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; }
+        .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .cs-extra video { width: 100%; border-radius: 14px; }
+        .media-caption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 6px; }
 
-    /* ── METRICS ── */
-    .metrics-section {
-        padding: 40px 0;
-        margin-top: -50px;
-        position: relative;
-        z-index: 10;
-    }
-    .metrics-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
-        gap: 20px;
-    }
-    .metric-card {
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.08);
-        backdrop-filter: blur(16px);
-        border-radius: 16px;
-        padding: 24px 20px;
-        text-align: center;
-        transition: all 0.3s ease;
-    }
-    .metric-card:hover {
-        transform: translateY(-5px);
-        border-color: rgba(255,255,255,0.25);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .metric-number {
-        font-size: 2.2rem;
-        font-weight: 800;
-        background: linear-gradient(90deg,#60a5fa,#a78bfa);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        display: inline-block;
-    }
-    .plus { font-size:1.8rem; font-weight:700; color:#60a5fa; }
-    .metric-label {
-        color: #94a3b8;
-        font-size: 0.85rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-top: 6px;
-    }
+        /* ── GALLERY MOSAIC ── */
+        .gallery { padding: clamp(60px, 8vw, 110px) 0 0; }
+        .mosaic { column-count: 4; column-gap: 2px; }
+        .mosaic-item { display: block; width: 100%; margin: 0 0 2px; break-inside: avoid; background: #111; cursor: zoom-in; overflow: hidden; }
+        .mosaic-item img { width: 100%; height: auto; transition: transform 0.5s ease; }
+        .mosaic-item:hover img { transform: scale(1.04); }
 
-    /* ── SKILLS FILTER ── */
-    .skills-filter-btns { margin-bottom:25px; display:flex; gap:10px; flex-wrap:wrap; }
-    .filter-btn {
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.15);
-        color: #cbd5e1;
-        padding: 8px 18px;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .filter-btn:hover, .filter-btn.active {
-        background: #60a5fa;
-        color: #050508;
-        border-color: #60a5fa;
-        box-shadow: 0 4px 15px rgba(96,165,250,0.3);
-    }
-    .skill-category-group { transition: all 0.4s ease; }
+        /* ── SKILLS / EXPERIENCE / CERTS ── */
+        .block { padding: clamp(56px, 8vw, 110px) 0; }
+        .block + .block { border-top: 1px solid var(--line); }
+        .skill-group { margin-bottom: 28px; }
+        .skill-group h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+        .skill-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .skill-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 0.92rem;
+        }
+        .skill-badge i { font-size: 1.25rem; }
+        .timeline { max-width: 760px; margin: 0 auto; }
+        .timeline h3.sub { font-size: 1.15rem; margin: 0 0 18px; font-family: 'Roboto Slab', serif; }
+        .timeline h3.sub:not(:first-child) { margin-top: 44px; }
+        .t-item { border-left: 2px solid var(--line); padding: 0 0 26px 22px; position: relative; }
+        .t-item::before { content: ''; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+        .t-item h4 { font-size: 1.1rem; }
+        .t-meta { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 6px; }
+        .t-item p { color: var(--ink-soft); max-width: 62ch; }
+        .cert-list { max-width: 760px; margin: 0 auto; }
+        .cert { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+        .cert:first-child { border-top: 1px solid var(--line); }
+        .cert h4 { font-size: 1.05rem; }
+        .cert p { color: var(--ink-soft); font-size: 0.92rem; }
 
-    /* ── PROJECT MAIN IMAGE (clickable) ── */
-    .card-img-wrap { overflow: hidden; cursor: zoom-in; }
-    .card-img-wrap::before,
-    .card-img-wrap::after { pointer-events: none; }
-    .card-img {
-        cursor: zoom-in;
-        transition: transform 0.3s ease;
-    }
-    .card-img-wrap:hover .card-img { transform: scale(1.03); }
+        /* ── CTA ── */
+        .cta { text-align: center; padding: clamp(80px, 12vw, 160px) var(--gutter); background: var(--paper-alt); }
+        .cta h2 { font-family: 'Roboto Slab', Georgia, serif; font-size: clamp(1.6rem, 3.2vw, 2.3rem); line-height: 1.3; max-width: 22ch; margin: 0 auto 10px; }
+        .cta p { color: var(--ink-soft); }
+        .cta-mail { display: inline-block; margin: 26px 0 28px; font-weight: 700; font-size: 1.1rem; text-decoration: none; border-bottom: 2px solid var(--ink); word-break: break-all; }
+        .cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .socials { margin-top: 34px; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
+        .socials a { color: var(--ink-soft); text-decoration: none; font-size: 0.95rem; }
+        .socials a:hover { color: var(--ink); text-decoration: underline; }
+        footer { text-align: center; color: var(--ink-soft); font-size: 0.85rem; padding: 28px var(--gutter) 40px; }
 
-    /* ── PROJECT MEDIA GALLERY ── */
-    .project-media {
-        display: flex;
-        flex-direction: column;
-    }
-    .gallery-item-hidden { display: none; }
-    .media-item { border-radius: 10px; overflow: hidden; margin-top: 16px; }
-    .card-img-wrap { position: relative; }
-    .photo-badge {
-        position: absolute;
-        right: 12px; bottom: 12px;
-        background: rgba(0,0,0,0.65);
-        color: #fff;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        padding: 5px 12px;
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.2);
-        pointer-events: none;
-        z-index: 3;
-    }
-    .media-thumb {
-        width: 100%;
-        height: 160px;
-        object-fit: cover;
-        border-radius: 10px;
-        cursor: zoom-in;
-        transition: transform 0.3s;
-        border: 1px solid var(--glass-border);
-    }
-    .media-thumb:hover { transform: scale(1.02); }
-    .media-caption {
-        font-size: 0.78rem;
-        color: var(--text-dim);
-        margin-top: 6px;
-        text-align: center;
-    }
-    .video-wrap {
-        position: relative;
-        padding-bottom: 56.25%;
-        height: 0;
-        overflow: hidden;
-        border-radius: 10px;
-    }
-    .video-wrap iframe {
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        border-radius: 10px;
-    }
-    .media-video {
-        width: 100%;
-        border-radius: 10px;
-        max-height: 200px;
-    }
-    .external-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 18px;
-        background: rgba(125,211,252,0.08);
-        border: 1px solid rgba(125,211,252,0.2);
-        border-radius: 20px;
-        color: var(--accent);
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 600;
-        transition: all 0.3s;
-    }
-    .external-link:hover {
-        background: rgba(125,211,252,0.15);
-        transform: translateY(-2px);
-    }
+        /* ── BACK TO TOP ── */
+        .to-top {
+            position: fixed; right: 22px; bottom: 22px; width: 44px; height: 44px; border-radius: 6px;
+            background: #2b3138; color: #fff; border: 0; cursor: pointer; display: grid; place-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 40;
+        }
+        .to-top.show { opacity: 1; pointer-events: auto; }
+        .to-top svg { width: 18px; height: 18px; }
 
-    /* ── LIGHTBOX ── */
-    .lightbox {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.92);
-        z-index: 9999;
-        align-items: center;
-        justify-content: center;
-        cursor: zoom-out;
-    }
-    .lightbox.active { display: flex; }
-    .lightbox img {
-        max-width: 95vw;
-        max-height: 92vh;
-        border-radius: 10px;
-        object-fit: contain;
-        box-shadow: 0 10px 60px rgba(0,0,0,0.7);
-    }
-    .lightbox-close {
-        position: absolute;
-        top: 20px; right: 30px;
-        font-size: 2rem;
-        color: #fff;
-        cursor: pointer;
-        background: none;
-        border: none;
-        z-index: 2;
-    }
-    .lb-nav {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 52px; height: 52px;
-        border-radius: 50%;
-        border: 1px solid rgba(255,255,255,0.25);
-        background: rgba(255,255,255,0.08);
-        color: #fff;
-        font-size: 1.6rem;
-        line-height: 1;
-        cursor: pointer;
-        z-index: 2;
-        transition: background 0.2s;
-    }
-    .lb-nav:hover { background: rgba(255,255,255,0.22); }
-    .lb-prev { left: 24px; }
-    .lb-next { right: 24px; }
-    .lb-counter {
-        position: absolute;
-        bottom: 22px; left: 50%;
-        transform: translateX(-50%);
-        color: #cbd5e1;
-        font-size: 0.9rem;
-        letter-spacing: 2px;
-        background: rgba(0,0,0,0.5);
-        padding: 6px 16px;
-        border-radius: 20px;
-        z-index: 2;
-    }
-    .lb-single .lb-nav, .lb-single .lb-counter { display: none; }
-    @media (max-width: 600px) {
-        .lb-nav { width: 40px; height: 40px; font-size: 1.3rem; }
-        .lb-prev { left: 8px; }
-        .lb-next { right: 8px; }
-    }
-</style>
+        /* ── LIGHTBOX / SLIDER ── */
+        .lightbox { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.93); align-items: center; justify-content: center; cursor: zoom-out; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 95vw; max-height: 90vh; object-fit: contain; border-radius: 10px; cursor: default; box-shadow: 0 10px 60px rgba(0, 0, 0, 0.7); }
+        .lightbox-close { position: absolute; top: 18px; right: 26px; z-index: 2; font-size: 2rem; color: #fff; background: none; border: 0; cursor: pointer; }
+        .lb-nav {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+            width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background 0.2s;
+        }
+        .lb-nav:hover { background: rgba(255, 255, 255, 0.22); }
+        .lb-prev { left: 22px; } .lb-next { right: 22px; }
+        .lb-counter { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: #d1d5db; font-size: 0.9rem; letter-spacing: 1px; background: rgba(0, 0, 0, 0.55); padding: 6px 16px; border-radius: 999px; }
+        .lb-single .lb-nav, .lb-single .lb-counter { display: none; }
 
-<!-- ── HERO ── -->
-<section class="hero" id="home">
-    {% if profile.photo %}
-    <div class="hero-bg">
-        <img src="{{ profile.photo.url }}" alt="{{ profile.name }}">
+        /* ── MOTION: one calm entrance on load ── */
+        @media (prefers-reduced-motion: no-preference) {
+            .hero-copy > * { animation: rise 0.7s ease both; }
+            .hero-copy > *:nth-child(2) { animation-delay: 0.08s; }
+            .hero-copy > *:nth-child(3) { animation-delay: 0.16s; }
+            .hero-copy > *:nth-child(4) { animation-delay: 0.24s; }
+            .art { animation: rise 0.9s ease both; }
+            .art:nth-child(2) { animation-delay: 0.15s; }
+            .art:nth-child(3) { animation-delay: 0.3s; }
+            @keyframes rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            * { transition: none !important; }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1000px) {
+            .mosaic { column-count: 3; }
+            .hero { grid-template-columns: 1fr; min-height: 0; padding-bottom: 60px; }
+            .hero-art { height: clamp(300px, 70vw, 480px); max-width: 640px; width: 100%; margin: 10px auto 0; }
+        }
+        @media (max-width: 820px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .about-photo { max-width: 340px; margin: 0 auto; }
+            .cs-row, .cs-row.flip { grid-template-columns: 1fr; }
+            .cs-row.flip .cs-media { order: 1; }
+            .cs-row.flip .cs-text { order: 2; text-align: left; }
+            .cs-row.flip .cs-links { justify-content: flex-start; }
+            .cs-row.flip .cs-desc { margin-left: 0; }
+            .head-nav { display: none; }
+        }
+        @media (max-width: 600px) {
+            .mosaic { column-count: 2; }
+            .brand-avatar, .brand-avatar-fallback { width: 44px; height: 44px; }
+            .brand-word { font-size: 1.2rem; }
+            .pill { padding: 10px 20px; }
+            .hero-art { height: 300px; }
+            .cert { flex-direction: column; align-items: flex-start; }
+            .lb-nav { width: 40px; height: 40px; font-size: 1.2rem; }
+            .lb-prev { left: 8px; } .lb-next { right: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="site-header">
+    <a class="brand" href="#top" aria-label="{{ profile.name }}">
+        {% if profile.photo %}
+        <img class="brand-avatar" src="{{ profile.photo.url }}" alt="">
+        {% else %}
+        <span class="brand-avatar-fallback">{{ profile.name|slice:":1" }}</span>
+        {% endif %}
+        <span class="brand-word">{{ profile.name.split.0|upper }}</span>
+    </a>
+    <div class="head-right">
+        <nav class="head-nav" aria-label="Sections">
+            <a href="#about">About</a>
+            <a href="#work">Work</a>
+            {% if skills %}<a href="#skills">Skills</a>{% endif %}
+            {% if experiences or educations %}<a href="#experience">Experience</a>{% endif %}
+        </nav>
+        <a href="#contact" class="pill pill-dark">Let's talk</a>
     </div>
-    {% endif %}
+</header>
 
-    <div class="hero-inner">
-        <span class="eyebrow">{{ profile.name|upper }}</span>
-        <h1>{% if profile.title %}{{ profile.title }}{% else %}{{ profile.name }}{% endif %}</h1>
-        <p class="bio">{{ profile.bio|truncatewords:28 }}</p>
+<main id="top">
 
-        <div class="social-links" style="margin-bottom:25px;">
-            {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-            {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
-            {% if profile.facebook_url %}<a href="{{ profile.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
-            {% if profile.email %}<a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ profile.email }}" target="_blank" rel="noopener">Email</a>{% endif %}
-        </div>
-
-        <div class="cv-buttons">
-            <a href="#projects" class="bracket-btn">Live Demos</a>
-            {% if profile.cv %}
-            <a href="{{ profile.cv }}" class="cv-btn cv-btn-outline" target="_blank" rel="noopener" style="margin-left:15px;">Download CV</a>
-            {% endif %}
-        </div>
-    </div>
-</section>
-
-<div class="container">
-
-    <!-- ── METRICS ── -->
-    <section class="metrics-section">
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <span class="metric-number" id="repo-count" data-target="18">0</span><span class="plus">+</span>
-                <p class="metric-label">Projects Built</p>
-            </div>
-            <div class="metric-card">
-                <span class="metric-number" id="api-count" data-target="24">0</span><span class="plus">+</span>
-                <p class="metric-label">APIs Designed</p>
-            </div>
-            <div class="metric-card">
-                <span class="metric-number" id="uptime-count" data-target="99.9">0</span><span class="plus">%</span>
-                <p class="metric-label">Uptime &amp; Reliability</p>
-            </div>
-            <div class="metric-card">
-                <span class="metric-number" id="commit-count" data-target="431">0</span><span class="plus">+</span>
-                <p class="metric-label">Git Commits</p>
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="hero-hi">Hi 👋 This is {{ profile.name }}</p>
+            <h1>{{ profile.title }}</h1>
+            <p class="hero-sub">{{ profile.bio|truncatewords:26 }}</p>
+            <div class="hero-actions">
+                <a href="#work" class="pill pill-dark">See my work</a>
+                {% if profile.cv %}
+                <a href="{{ profile.cv }}" class="pill pill-line" target="_blank" rel="noopener">Download CV</a>
+                {% endif %}
             </div>
         </div>
-    </section>
 
-    <div class="glass-divider"></div>
-
-    <!-- ── ABOUT ── -->
-    <section class="section fade-section" id="about">
-        <span class="section-tag">Introduction</span>
-        <h2 class="section-title">About Me</h2>
-        <p class="about-text">{{ profile.bio }}</p>
-    </section>
-
-    <div class="glass-divider"></div>
-
-    <!-- ── EXPERIENCE & EDUCATION ── -->
-    <section class="section fade-section" id="experience">
-        <span class="section-tag">Background</span>
-        <h2 class="section-title">Experience &amp; Education</h2>
-
-        <div class="subhead">Experience</div>
-        {% for exp in experiences %}
-        <div class="timeline-item">
-            <h3>{{ exp.role }}</h3>
-            <div class="org">{{ exp.organization }} · {{ exp.start_date }} — {{ exp.end_date|default:"Present" }}</div>
-            {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
-        </div>
-        {% empty %}
-        <p class="empty-note">No experience added yet.</p>
-        {% endfor %}
-
-        <div class="subhead" style="margin-top:24px;">Education</div>
-        {% for edu in educations %}
-        <div class="timeline-item">
-            <h3>{{ edu.degree }}</h3>
-            <div class="org">{{ edu.institution }} · {{ edu.year }}</div>
-        </div>
-        {% empty %}
-        <p class="empty-note">No education added yet.</p>
-        {% endfor %}
-    </section>
-
-    <div class="glass-divider"></div>
-
-    <!-- ── PROJECTS ── -->
-    <section class="section fade-section" id="projects">
-        <span class="section-tag">Selected Work</span>
-        <h2 class="section-title">Projects</h2>
-
-        <div class="grid">
-            {% for project in projects %}
-            <div class="card">
+        <div class="hero-art" aria-hidden="true">
+            {% for project in projects|slice:":3" %}
                 {% if project.image %}
-                <div class="card-img-wrap" data-gallery="proj-{{ project.id }}" data-src="{{ project.image.url }}" onclick="openGallery(this)">
-                    <img class="card-img" src="{{ project.image.url }}" alt="{{ project.title }}">
+                <div class="art">
+                    <div class="bar"><i></i><i></i><i></i></div>
+                    <img src="{{ project.image.url }}" alt="">
                 </div>
                 {% endif %}
-                <div class="card-body">
-                    <h3>{{ project.title }}</h3>
-                    <p>{{ project.description|truncatewords:24 }}</p>
-                    {% if project.tech_used %}
-                    <div class="tech-tags">
-                        <span class="tech-tag">{{ project.tech_used }}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ── ABOUT ── -->
+    <section class="about" id="about">
+        <div class="wrap about-grid">
+            {% if profile.photo %}
+            <img class="about-photo" src="{{ profile.photo.url }}" alt="{{ profile.name }}">
+            {% endif %}
+            <div>
+                <h2>{{ profile.name }}</h2>
+                <div class="about-text">{{ profile.bio|linebreaks }}</div>
+                <div class="stats">
+                    <div class="stat"><span class="stat-label">Projects</span><span class="stat-value">{{ projects|length }}</span></div>
+                    {% if certificates %}<div class="stat"><span class="stat-label">Certifications</span><span class="stat-value">{{ certificates|length }}</span></div>{% endif %}
+                    {% if experiences %}<div class="stat"><span class="stat-label">Roles</span><span class="stat-value">{{ experiences|length }}</span></div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── SELECTED WORK: every project ── -->
+    <section class="work" id="work">
+        <div class="section-head">
+            <h2>Selected Work</h2>
+            <p>{{ projects|length }} project{{ projects|length|pluralize }}. Swipe or use the arrows to flip through screenshots, click one to view it full size.</p>
+        </div>
+        <div class="wrap">
+            {% for project in projects %}
+            <article class="cs-row{% if forloop.counter|divisibleby:2 %} flip{% endif %}">
+                <div class="cs-media">
+                    <div class="carousel" aria-label="{{ project.title }} screenshots">
+                        <div class="track">
+                            {% if project.image %}
+                            <div class="slide" data-gallery="proj-{{ project.id }}" data-src="{{ project.image.url }}" onclick="openGallery(this)">
+                                <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy">
+                            </div>
+                            {% endif %}
+                            {% for media in project.media_files.all %}
+                                {% if media.media_type == 'image' and media.file %}
+                                <div class="slide" data-gallery="proj-{{ project.id }}" data-src="{{ media.file.url }}" onclick="openGallery(this)">
+                                    <img src="{{ media.file.url }}" alt="{{ media.caption|default:project.title }}" loading="lazy">
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="c-nav c-prev" aria-label="Previous image">&#10094;</button>
+                        <button type="button" class="c-nav c-next" aria-label="Next image">&#10095;</button>
+                        <div class="c-count"></div>
+                        <div class="dots"></div>
                     </div>
-                    {% endif %}
+                </div>
 
-                    <!-- ── PROJECT MEDIA GALLERY ── -->
-                    {% if project.media_files.all %}
-                    <div class="project-media">
+                <div class="cs-text">
+                    {% if project.tech_used %}<div class="cs-kind">{{ project.tech_used }}</div>{% endif %}
+                    <h3 class="cs-title">{{ project.title }}</h3>
+                    <p class="cs-desc">{{ project.description|truncatewords:34 }}</p>
+
+                    <div class="cs-extra">
                         {% for media in project.media_files.all %}
-                            {% if media.media_type == 'image' and media.file %}
-                            <span class="gallery-item-hidden" data-gallery="proj-{{ project.id }}"
-                                  data-src="{{ media.file.url }}"></span>
-
-                            {% elif media.media_type == 'youtube' and media.external_url %}
+                            {% if media.media_type == 'youtube' and media.external_url %}
                             <div class="media-item">
                                 <div class="video-wrap">
-                                    <iframe src="{{ media.get_youtube_embed }}"
-                                            frameborder="0" allowfullscreen
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
-                                    </iframe>
+                                    <iframe src="{{ media.get_youtube_embed }}" allowfullscreen loading="lazy"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
                                 </div>
                                 {% if media.caption %}<p class="media-caption">{{ media.caption }}</p>{% endif %}
                             </div>
-
                             {% elif media.media_type == 'video' and media.file %}
                             <div class="media-item">
-                                <video controls class="media-video">
-                                    <source src="{{ media.file.url }}">
-                                </video>
+                                <video controls preload="metadata"><source src="{{ media.file.url }}"></video>
                                 {% if media.caption %}<p class="media-caption">{{ media.caption }}</p>{% endif %}
-                            </div>
-
-                            {% elif media.media_type == 'external' and media.external_url %}
-                            <div class="media-item">
-                                <a href="{{ media.external_url }}" target="_blank" class="external-link">
-                                    🔗 {{ media.caption|default:"View Resource" }}
-                                </a>
                             </div>
                             {% endif %}
                         {% endfor %}
                     </div>
-                    {% endif %}
 
-                    <div class="card-links" style="margin-top:14px;">
-                        {% if project.github_link %}<a href="{{ project.github_link }}" target="_blank" rel="noopener">Code</a>{% endif %}
-                        {% if project.live_link %}<a href="{{ project.live_link }}" target="_blank" rel="noopener">Live Demo</a>{% endif %}
+                    <div class="cs-links">
+                        {% if project.live_link %}<a class="pill pill-dark pill-sm" href="{{ project.live_link }}" target="_blank" rel="noopener">Live demo</a>{% endif %}
+                        {% if project.github_link %}<a class="pill pill-line pill-sm" href="{{ project.github_link }}" target="_blank" rel="noopener">Code</a>{% endif %}
+                        {% for media in project.media_files.all %}
+                            {% if media.media_type == 'external' and media.external_url %}
+                            <a class="pill pill-line pill-sm" href="{{ media.external_url }}" target="_blank" rel="noopener">{{ media.caption|default:"View resource" }}</a>
+                            {% endif %}
+                        {% endfor %}
                     </div>
                 </div>
-            </div>
+            </article>
             {% empty %}
-            <p class="empty-note">No projects added yet.</p>
+            <p style="text-align:center;color:var(--ink-soft);">No projects added yet.</p>
             {% endfor %}
         </div>
     </section>
 
-    <div class="glass-divider"></div>
-
-    <!-- ── SKILLS ── -->
-    <section class="section fade-section" id="skills">
-        <span class="section-tag">Toolbox</span>
-        <h2 class="section-title">Skills &amp; Technologies</h2>
-
-        <div class="skills-filter-btns">
-            <button class="filter-btn active" onclick="filterSkills('all',this)">All</button>
-            <button class="filter-btn" onclick="filterSkills('backend',this)">Backend &amp; Languages</button>
-            <button class="filter-btn" onclick="filterSkills('database',this)">Databases</button>
-            <button class="filter-btn" onclick="filterSkills('devops',this)">DevOps &amp; Tools</button>
+    <!-- ── GALLERY: every image from every project ── -->
+    <section class="gallery" id="gallery" aria-label="All project screenshots">
+        <div class="section-head">
+            <h2>Gallery</h2>
+            <p>Every screen from every project, in one place.</p>
         </div>
-
-        {% regroup skills by get_category_display as skill_categories %}
-        {% for category in skill_categories %}
-        <div class="skill-category-group" data-category="{{ category.grouper|slugify }}">
-            <div class="subhead">{{ category.grouper }}</div>
-            <div class="skills-list" style="margin-bottom:24px;">
-                {% for skill in category.list %}
-                <span class="skill-badge" data-skill-name="{{ skill.name|lower }}">
-                    {% if skill.get_icon_class %}<i class="{{ skill.get_icon_class }}"></i>{% endif %}
-                    {{ skill.name }}
-                </span>
+        <div class="mosaic">
+            {% for project in projects %}
+                {% if project.image %}
+                <a class="mosaic-item" href="{{ project.image.url }}" data-gallery="all" data-src="{{ project.image.url }}" onclick="openGallery(this); return false;">
+                    <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy">
+                </a>
+                {% endif %}
+                {% for media in project.media_files.all %}
+                    {% if media.media_type == 'image' and media.file %}
+                    <a class="mosaic-item" href="{{ media.file.url }}" data-gallery="all" data-src="{{ media.file.url }}" onclick="openGallery(this); return false;">
+                        <img src="{{ media.file.url }}" alt="{{ media.caption|default:project.title }}" loading="lazy">
+                    </a>
+                    {% endif %}
                 {% endfor %}
-            </div>
+            {% endfor %}
         </div>
-        {% empty %}
-        <p class="empty-note">No skills added yet.</p>
-        {% endfor %}
     </section>
 
-    {% if certificates %}
-    <div class="glass-divider"></div>
-
-    <!-- ── CERTIFICATES ── -->
-    <section class="section fade-section" id="certificates">
-        <span class="section-tag">Qualifications</span>
-        <h2 class="section-title">Certifications</h2>
-
-        <div class="grid">
-            {% for cert in certificates %}
-            <div class="card">
-                <div class="card-body">
-                    <h3>{{ cert.title }}</h3>
-                    <p><strong>Issuer:</strong> {{ cert.issuer }}</p>
-                    {% if cert.level %}<p><strong>Level:</strong> {{ cert.level }}</p>{% endif %}
-                    {% if cert.year %}<p><small>{{ cert.year }}</small></p>{% endif %}
-                    {% if cert.certificate_file %}
-                    <div class="card-links">
-                        <a href="{{ cert.certificate_file }}" target="_blank" rel="noopener">View Certificate</a>
-                    </div>
-                    {% endif %}
+    <!-- ── SKILLS ── -->
+    {% if skills %}
+    <section class="block" id="skills">
+        <div class="wrap">
+            <div class="section-head"><h2>Skills &amp; Tools</h2><p>What I build with day to day.</p></div>
+            {% regroup skills by get_category_display as skill_categories %}
+            {% for category in skill_categories %}
+            <div class="skill-group">
+                <h3>{{ category.grouper }}</h3>
+                <div class="skill-list">
+                    {% for skill in category.list %}
+                    <span class="skill-badge">{% if skill.get_icon_class %}<i class="{{ skill.get_icon_class }}"></i>{% endif %}{{ skill.name }}</span>
+                    {% endfor %}
                 </div>
             </div>
             {% endfor %}
@@ -568,63 +501,94 @@
     </section>
     {% endif %}
 
-    <div class="glass-divider"></div>
-
-    <!-- ── CONTACT ── -->
-    <section class="section fade-section" id="contact">
-        <div class="contact-box">
-            <span class="section-tag">Get In Touch</span>
-            <h2 class="section-title">Let's Talk</h2>
-
-            <div class="contact-links">
-                {% if profile.email %}
-                <a href="mailto:{{ profile.email }}" class="contact-card">
-                    <div class="contact-logo gmail-logo">✉</div>
-                    <div class="contact-card-info">
-                        <span class="contact-card-label">Email</span>
-                        <span class="contact-card-value">{{ profile.email }}</span>
-                    </div>
-                    <span class="contact-arrow">→</span>
-                </a>
+    <!-- ── EXPERIENCE & EDUCATION ── -->
+    {% if experiences or educations %}
+    <section class="block" id="experience">
+        <div class="wrap">
+            <div class="section-head"><h2>Experience &amp; Education</h2></div>
+            <div class="timeline">
+                {% if experiences %}
+                <h3 class="sub">Experience</h3>
+                {% for exp in experiences %}
+                <div class="t-item">
+                    <h4>{{ exp.role }}</h4>
+                    <div class="t-meta">{{ exp.organization }}, {{ exp.start_date }} to {{ exp.end_date|default:"Present" }}</div>
+                    {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
+                </div>
+                {% endfor %}
                 {% endif %}
-                {% if profile.linkedin_url %}
-                <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener" class="contact-card">
-                    <div class="contact-logo linkedin-logo">in</div>
-                    <div class="contact-card-info">
-                        <span class="contact-card-label">LinkedIn</span>
-                        <span class="contact-card-value">Connect with me</span>
-                    </div>
-                    <span class="contact-arrow">→</span>
-                </a>
-                {% endif %}
-                {% if profile.github_url %}
-                <a href="{{ profile.github_url }}" target="_blank" rel="noopener" class="contact-card">
-                    <div class="contact-logo linkedin-logo">GH</div>
-                    <div class="contact-card-info">
-                        <span class="contact-card-label">GitHub</span>
-                        <span class="contact-card-value">View Repositories</span>
-                    </div>
-                    <span class="contact-arrow">→</span>
-                </a>
+                {% if educations %}
+                <h3 class="sub">Education</h3>
+                {% for edu in educations %}
+                <div class="t-item">
+                    <h4>{{ edu.degree }}</h4>
+                    <div class="t-meta">{{ edu.institution }}, {{ edu.year }}</div>
+                </div>
+                {% endfor %}
                 {% endif %}
             </div>
         </div>
     </section>
+    {% endif %}
 
-</div>
+    <!-- ── CERTIFICATES ── -->
+    {% if certificates %}
+    <section class="block" id="certificates">
+        <div class="wrap">
+            <div class="section-head"><h2>Certifications</h2></div>
+            <div class="cert-list">
+                {% for cert in certificates %}
+                <div class="cert">
+                    <div>
+                        <h4>{{ cert.title }}</h4>
+                        <p>{{ cert.issuer }}{% if cert.level %}, {{ cert.level }}{% endif %}{% if cert.year %}, {{ cert.year }}{% endif %}</p>
+                    </div>
+                    {% if cert.certificate_file %}
+                    <a class="pill pill-line pill-sm" href="{{ cert.certificate_file }}" target="_blank" rel="noopener">View certificate</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-<!-- ── LIGHTBOX ── -->
+    <!-- ── CONTACT ── -->
+    <section class="cta" id="contact">
+        <h2>Need a developer who builds reliable backends?</h2>
+        <p>Tell me about your project and I will get back to you.</p>
+        {% if profile.email %}
+        <a class="cta-mail" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+        <div class="cta-actions">
+            <a class="pill pill-dark" href="mailto:{{ profile.email }}">Let's talk</a>
+            {% if profile.cv %}<a class="pill pill-line" href="{{ profile.cv }}" target="_blank" rel="noopener">Download CV</a>{% endif %}
+        </div>
+        {% endif %}
+        <div class="socials">
+            {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+            {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+            {% if profile.facebook_url %}<a href="{{ profile.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        </div>
+    </section>
+</main>
+
+<footer>&copy; {% now "Y" %} {{ profile.name }}</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<!-- ── LIGHTBOX / SLIDER ── -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-    <button class="lb-nav lb-prev" onclick="event.stopPropagation(); stepGallery(-1)" aria-label="Previous">&#10094;</button>
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&#10005;</button>
+    <button class="lb-nav lb-prev" onclick="event.stopPropagation(); stepGallery(-1)" aria-label="Previous image">&#10094;</button>
     <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
-    <button class="lb-nav lb-next" onclick="event.stopPropagation(); stepGallery(1)" aria-label="Next">&#10095;</button>
+    <button class="lb-nav lb-next" onclick="event.stopPropagation(); stepGallery(1)" aria-label="Next image">&#10095;</button>
     <div class="lb-counter" id="lb-counter"></div>
 </div>
 
-<!-- ── SCRIPTS ── -->
 <script>
-    /* Lightbox + Gallery slider */
+    /* Gallery slider: elements sharing a data-gallery value form one slideshow */
     let galleryList = [];
     let galleryIndex = 0;
 
@@ -647,29 +611,14 @@
         galleryIndex = (galleryIndex + dir + galleryList.length) % galleryList.length;
         showGallery();
     }
-    function closeLightbox() {
-        document.getElementById('lightbox').classList.remove('active');
-    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
     document.addEventListener('keydown', e => {
         if (!document.getElementById('lightbox').classList.contains('active')) return;
         if (e.key === 'Escape') closeLightbox();
         if (e.key === 'ArrowRight') stepGallery(1);
         if (e.key === 'ArrowLeft') stepGallery(-1);
     });
-    /* "N photos" badge on cards that have more than one image */
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.card-img-wrap[data-gallery]').forEach(wrap => {
-            const count = document.querySelectorAll('[data-gallery="' + wrap.dataset.gallery + '"]').length;
-            if (count > 1) {
-                const b = document.createElement('span');
-                b.className = 'photo-badge';
-                b.textContent = '\u{1F4F7} ' + count + ' photos';
-                wrap.appendChild(b);
-            }
-        });
-    });
-
-    /* Swipe on touch devices */
     (function () {
         let startX = 0;
         const lb = document.getElementById('lightbox');
@@ -680,123 +629,59 @@
         }, {passive: true});
     })();
 
-    /* Analytics */
-    async function fetchBackendAnalytics() {
-        try {
-            const res = await fetch('/api/v1/analytics/');
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.length > 0) {
-                    const s = data[0];
-                    if (s.projects_built) document.getElementById('repo-count').setAttribute('data-target', s.projects_built);
-                    if (s.apis_designed)  document.getElementById('api-count').setAttribute('data-target', s.apis_designed);
-                    if (s.uptime_percentage) document.getElementById('uptime-count').setAttribute('data-target', s.uptime_percentage);
-                    if (s.git_commits)    document.getElementById('commit-count').setAttribute('data-target', s.git_commits);
-                }
-            }
-        } catch(e) { console.log('Analytics fallback:', e); }
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+        /* If no project has an image, drop the hero collage column */
+        if (!document.querySelector('.art')) document.querySelector('.hero').classList.add('no-art');
 
-    {% if profile.github_url %}
-    const githubUrl = "{{ profile.github_url }}";
-    const githubUsername = githubUrl.replace(/\/$/, "").split("/").pop();
+        /* Inline carousels */
+        document.querySelectorAll('.carousel').forEach(c => {
+            const track = c.querySelector('.track');
+            const slides = Array.from(track.children);
+            const prev = c.querySelector('.c-prev');
+            const next = c.querySelector('.c-next');
+            const dots = c.querySelector('.dots');
+            const count = c.querySelector('.c-count');
 
-    async function fetchGitHubStats() {
-        await fetchBackendAnalytics();
-        if (!githubUsername) { startCounters(); return; }
-        try {
-            const userRes = await fetch(`https://api.github.com/users/${githubUsername}`);
-            if (userRes.ok) {
-                const userData = await userRes.json();
-                if (userData.public_repos) document.getElementById('repo-count').setAttribute('data-target', userData.public_repos);
+            /* Project without any image: show a neutral placeholder instead of an empty box */
+            if (slides.length === 0) {
+                const row = c.closest('.cs-row');
+                const title = row.querySelector('.cs-title').textContent.trim();
+                const ph = document.createElement('div');
+                ph.className = 'slide ph';
+                ph.innerHTML = '<div><strong></strong>Screenshots coming soon</div>';
+                ph.querySelector('strong').textContent = title.charAt(0).toUpperCase();
+                track.appendChild(ph);
+                [prev, next, dots, count].forEach(x => x.remove());
+                return;
             }
-            const reposRes = await fetch(`https://api.github.com/users/${githubUsername}/repos?per_page=100`);
-            if (reposRes.ok) {
-                const repos = await reposRes.json();
-                const commitCounts = await Promise.all(repos.map(async repo => {
-                    try {
-                        const r = await fetch(`https://api.github.com/repos/${githubUsername}/${repo.name}/commits?per_page=1`);
-                        if (r.ok) {
-                            const link = r.headers.get('Link');
-                            if (link) { const m = link.match(/page=(\d+)>; rel="last"/); return m ? parseInt(m[1]) : 1; }
-                            return 1;
-                        }
-                    } catch(e) { return 0; }
-                    return 0;
-                }));
-                const total = commitCounts.reduce((a,b) => a+b, 0);
-                if (total > 0) document.getElementById('commit-count').setAttribute('data-target', total);
-            }
-        } catch(e) { console.log('GitHub API fallback:', e); }
-        finally { startCounters(); }
-    }
-    {% else %}
-    async function fetchGitHubStats() { await fetchBackendAnalytics(); startCounters(); }
-    {% endif %}
+            if (slides.length === 1) { [prev, next, dots, count].forEach(x => x.remove()); return; }
 
-    let animated = false;
-    function startCounters() {
-        const counters = document.querySelectorAll('.metric-number');
-        const section = document.querySelector('.metrics-section');
-        if (!section) return;
-        if (section.getBoundingClientRect().top < window.innerHeight / 1.2 && !animated) {
-            animated = true;
-            counters.forEach(counter => {
-                const target = +counter.getAttribute('data-target');
-                const isDecimal = target % 1 !== 0;
-                const steps = 2000 / 20;
-                const increment = target / steps;
-                let current = 0;
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= target) {
-                        counter.innerText = isDecimal ? target.toFixed(1) : target;
-                        clearInterval(timer);
-                    } else {
-                        counter.innerText = isDecimal ? current.toFixed(1) : Math.ceil(current);
-                    }
-                }, 20);
+            const index = () => Math.round(track.scrollLeft / track.clientWidth);
+            const go = i => track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'});
+            const sync = () => {
+                const i = index();
+                dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
+                count.textContent = (i + 1) + ' / ' + slides.length;
+            };
+            slides.forEach((_, i) => {
+                const d = document.createElement('button');
+                d.type = 'button'; d.className = 'dot';
+                d.setAttribute('aria-label', 'Image ' + (i + 1));
+                d.addEventListener('click', () => go(i));
+                dots.appendChild(d);
             });
-        }
-    }
-
-    /* Skills Filter */
-    function filterSkills(category, btnElement) {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btnElement.classList.add('active');
-        const dbKeywords = ['sql','postgres','mysql','mongo','redis','oracle','sqlite','database','db','firebase','mariadb','cassandra'];
-        document.querySelectorAll('.skill-category-group').forEach(group => {
-            const catName = group.getAttribute('data-category').toLowerCase();
-            const badges = group.querySelectorAll('.skill-badge');
-            if (category === 'all') {
-                group.style.display = 'block';
-                badges.forEach(b => b.style.display = 'inline-flex');
-            } else if (category === 'database') {
-                let matched = false;
-                if (catName.includes('database') || catName.includes('db')) {
-                    matched = true;
-                    badges.forEach(b => b.style.display = 'inline-flex');
-                } else {
-                    badges.forEach(badge => {
-                        const n = badge.getAttribute('data-skill-name') || '';
-                        const isDb = dbKeywords.some(kw => n.includes(kw));
-                        badge.style.display = isDb ? 'inline-flex' : 'none';
-                        if (isDb) matched = true;
-                    });
-                }
-                group.style.display = matched ? 'block' : 'none';
-            } else if (category === 'backend') {
-                badges.forEach(b => b.style.display = 'inline-flex');
-                group.style.display = (catName.includes('backend') || catName.includes('language') || catName.includes('framework')) ? 'block' : 'none';
-            } else if (category === 'devops') {
-                badges.forEach(b => b.style.display = 'inline-flex');
-                group.style.display = (catName.includes('tool') || catName.includes('devops') || catName.includes('other')) ? 'block' : 'none';
-            }
+            prev.addEventListener('click', e => { e.stopPropagation(); go((index() - 1 + slides.length) % slides.length); });
+            next.addEventListener('click', e => { e.stopPropagation(); go((index() + 1) % slides.length); });
+            track.addEventListener('scroll', () => requestAnimationFrame(sync), {passive: true});
+            window.addEventListener('resize', sync);
+            sync();
         });
-    }
+    });
 
-    window.addEventListener('scroll', startCounters);
-    document.addEventListener('DOMContentLoaded', fetchGitHubStats);
+    /* Back to top */
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => toTop.classList.toggle('show', window.scrollY > 600), {passive: true});
+    toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
 </script>
-
-{% endblock %}
+</body>
+</html>

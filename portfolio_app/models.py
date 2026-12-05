@@ -10,9 +10,22 @@ class Profile(models.Model):
     linkedin_url = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
     cv = models.CharField(max_length=500, blank=True, null=True, help_text="Cloudinary URL")
+    whatsapp = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="e.g. 01XXXXXXXXX or +8801XXXXXXXXX"
+    )
 
     def __str__(self):
         return self.name
+
+    @property
+    def whatsapp_link(self):
+        """Builds a wa.me link from whatever format the number was typed in."""
+        digits = ''.join(ch for ch in (self.whatsapp or '') if ch.isdigit())
+        if digits.startswith('01') and len(digits) == 11:
+            digits = '88' + digits  # Bangladeshi local number -> add country code
+        return f'https://wa.me/{digits}' if digits else ''
 
 
 class Project(models.Model):
@@ -83,12 +96,12 @@ class ProjectMedia(models.Model):
 class Skill(models.Model):
     name = models.CharField(max_length=100)
     icon_class = models.CharField(
-        max_length=100, 
-        blank=True, 
-        null=True, 
+        max_length=100,
+        blank=True,
+        null=True,
         help_text="খালি রাখলে Name অনুযায়ী অটো আইকন সেট হবে।"
     )
-    
+
     CATEGORY_CHOICES = [
         ('language', 'Language'),
         ('framework', 'Framework'),
@@ -108,9 +121,9 @@ class Skill(models.Model):
     def get_icon_class(self):
         if self.icon_class:
             return self.icon_class
-        
+
         name_lower = self.name.lower().strip()
-        
+
         mapping = {
             'django': 'devicon-django-plain colored',
             'css': 'devicon-css3-plain colored',
@@ -131,7 +144,7 @@ class Skill(models.Model):
             'database design': 'devicon-postgresql-plain colored',
             'graphic design (freelancing)': 'devicon-figma-plain colored',
         }
-        
+
         return mapping.get(name_lower, f"devicon-{name_lower.replace(' ', '')}-plain colored")
 
 
@@ -201,9 +214,6 @@ class Analytics(models.Model):
 
     def __str__(self):
         return "Portfolio Analytics Stats"
-    
-
-
 
 
 class VisitorLog(models.Model):

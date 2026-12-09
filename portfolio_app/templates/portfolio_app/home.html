@@ -255,39 +255,28 @@
         .cs-extra video { width: 100%; border-radius: 14px; }
         .media-caption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 6px; }
 
-        /* ── VIDEO CARD (opens the player modal) ── */
-        .video-card {
-            position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer;
-            aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0f1218;
-            box-shadow: 0 14px 34px rgba(20, 23, 31, 0.16);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .video-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px rgba(20, 23, 31, 0.22); }
-        .video-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-        .video-card:hover img { transform: scale(1.05); }
-        .vc-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.65)); }
-        .vc-play {
+        /* ── VIDEO SLIDE (lives inside the project slider) ── */
+        .slide.video-slide { position: relative; cursor: pointer; background: #000; }
+        .vs-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+        .vs-poster[hidden] { display: none; }
+        .vs-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .vs-poster:hover img { transform: scale(1.04); }
+        .vs-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.65)); }
+        .vs-play {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             width: 66px; height: 66px; border-radius: 50%; background: #fff;
             display: grid; place-items: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
             transition: transform 0.25s ease;
         }
-        .video-card:hover .vc-play { transform: translate(-50%, -50%) scale(1.1); }
-        .vc-play svg { width: 26px; height: 26px; fill: #14171f; margin-left: 3px; }
-        .vc-label {
-            position: absolute; left: 16px; right: 16px; bottom: 12px; text-align: left;
-            color: #fff; font-weight: 500; font-size: 0.92rem;
+        .vs-poster:hover .vs-play { transform: translate(-50%, -50%) scale(1.1); }
+        .vs-play svg { width: 26px; height: 26px; fill: #14171f; margin-left: 3px; }
+        .vs-badge {
+            position: absolute; left: 16px; bottom: 14px; max-width: calc(100% - 32px);
+            color: #fff; font-weight: 500; font-size: 0.88rem; text-align: left;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-
-        /* ── VIDEO MODAL ── */
-        .vmodal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.9); align-items: center; justify-content: center; padding: 20px; }
-        .vmodal.active { display: flex; }
-        .vbox { width: min(1000px, 100%); }
-        .vframe { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6); }
-        .vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-        .vtitle { color: #d1d5db; margin-top: 12px; font-size: 0.95rem; }
-        .vclose { position: absolute; top: 16px; right: 24px; font-size: 2rem; color: #fff; background: none; border: 0; cursor: pointer; }
+        .slide.video-slide iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .carousel.playing .dots, .carousel.playing .c-count { opacity: 0; }
 
         /* ── GALLERY MOSAIC ── */
         .gallery { padding: clamp(60px, 8vw, 110px) 0 0; }
@@ -556,6 +545,15 @@
                                 <div class="slide" data-gallery="proj-{{ project.id }}" data-src="{{ media.file.url }}" onclick="openGallery(this)">
                                     <img src="{{ media.file.url }}" alt="{{ media.caption|default:project.title }}" loading="lazy">
                                 </div>
+                                {% elif media.media_type == 'youtube' and media.get_youtube_id %}
+                                <div class="slide video-slide" data-yt="{{ media.get_youtube_id }}" data-title="{{ media.caption|default:project.title }}">
+                                    <button type="button" class="vs-poster" aria-label="Play video: {{ media.caption|default:project.title }}">
+                                        <img src="{{ media.get_youtube_thumbnail }}" alt="" loading="lazy">
+                                        <span class="vs-shade"></span>
+                                        <span class="vs-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                                        <span class="vs-badge">&#9654; {{ media.caption|default:"Watch demo" }}</span>
+                                    </button>
+                                </div>
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -574,16 +572,7 @@
 
                     <div class="cs-extra">
                         {% for media in project.media_files.all %}
-                            {% if media.media_type == 'youtube' and media.get_youtube_id %}
-                            <button type="button" class="video-card" data-yt="{{ media.get_youtube_id }}"
-                                    data-title="{{ media.caption|default:project.title }}"
-                                    aria-label="Play video: {{ media.caption|default:project.title }}">
-                                <img src="{{ media.get_youtube_thumbnail }}" alt="" loading="lazy">
-                                <span class="vc-shade"></span>
-                                <span class="vc-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                                <span class="vc-label">{{ media.caption|default:"Watch demo" }}</span>
-                            </button>
-                            {% elif media.media_type == 'video' and media.file %}
+                            {% if media.media_type == 'video' and media.file %}
                             <div class="media-item">
                                 <video controls preload="metadata"><source src="{{ media.file.url }}"></video>
                                 {% if media.caption %}<p class="media-caption">{{ media.caption }}</p>{% endif %}
@@ -772,15 +761,6 @@
     <div class="lb-counter" id="lb-counter"></div>
 </div>
 
-<!-- ── VIDEO MODAL ── -->
-<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Project video">
-    <button class="vclose" id="vclose" aria-label="Close video">&#10005;</button>
-    <div class="vbox">
-        <div class="vframe" id="vframe"></div>
-        <div class="vtitle" id="vtitle"></div>
-    </div>
-</div>
-
 <script>
     /* Gallery slider: elements sharing a data-gallery value form one slideshow */
     let galleryList = [];
@@ -825,6 +805,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        document.querySelectorAll('.cs-extra').forEach(x => { if (!x.children.length) x.remove(); });
 
         /* If no project has an image, drop the hero collage column */
         if (!document.querySelector('.art')) document.querySelector('.hero').classList.add('no-art');
@@ -879,6 +861,7 @@
             const go = i => track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'});
             const sync = () => {
                 const i = index();
+                stopVideos(slides[i]);
                 dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
                 count.textContent = (i + 1) + ' / ' + slides.length;
             };
@@ -908,32 +891,34 @@
         }
     });
 
-    /* Video player: the YouTube iframe is created only when someone clicks play,
-       and removed on close, so the page stays fast and the video stops playing */
-    const vmodal = document.getElementById('vmodal');
-    const vframe = document.getElementById('vframe');
-    function openVideo(id, title) {
+    /* Video slides: the YouTube iframe is created only when someone presses play,
+       and removed when they move to another slide, so the page stays fast */
+    function playVideoSlide(slide) {
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1';
+        f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(slide.dataset.yt) + '?autoplay=1&rel=0&playsinline=1';
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.setAttribute('allowfullscreen', '');
         f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        f.title = title || 'Project video';
-        vframe.replaceChildren(f);
-        document.getElementById('vtitle').textContent = title || '';
-        vmodal.classList.add('active');
+        f.title = slide.dataset.title || 'Project video';
+        slide.querySelector('.vs-poster').hidden = true;
+        slide.appendChild(f);
+        slide.closest('.carousel').classList.add('playing');
     }
-    function closeVideo() {
-        vmodal.classList.remove('active');
-        vframe.replaceChildren();
+    function stopVideos(except) {
+        document.querySelectorAll('.video-slide').forEach(sl => {
+            if (sl === except) return;
+            const f = sl.querySelector('iframe');
+            if (!f) return;
+            f.remove();
+            sl.querySelector('.vs-poster').hidden = false;
+            const c = sl.closest('.carousel');
+            if (!c.querySelector('.video-slide iframe')) c.classList.remove('playing');
+        });
     }
     document.addEventListener('click', e => {
-        const card = e.target.closest('.video-card');
-        if (card) { openVideo(card.dataset.yt, card.dataset.title); return; }
-        if (e.target === vmodal) closeVideo();
+        const poster = e.target.closest('.vs-poster');
+        if (poster) playVideoSlide(poster.closest('.video-slide'));
     });
-    document.getElementById('vclose').addEventListener('click', closeVideo);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && vmodal.classList.contains('active')) closeVideo(); });
 
     /* Sticky header border + back to top */
     const header = document.getElementById('siteHeader');

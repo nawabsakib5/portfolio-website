@@ -1,3 +1,4 @@
+import re
 from django.db import models
 
 class Profile(models.Model):
@@ -80,17 +81,23 @@ class ProjectMedia(models.Model):
     def __str__(self):
         return f"{self.project.title} - {self.media_type}"
 
+    def get_youtube_id(self):
+        """Pulls the 11-character video id out of any common YouTube link."""
+        if self.media_type != 'youtube' or not self.external_url:
+            return None
+        match = re.search(
+            r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})',
+            self.external_url,
+        )
+        return match.group(1) if match else None
+
     def get_youtube_embed(self):
-        """YouTube URL থেকে embed URL বানায়"""
-        if self.media_type == 'youtube' and self.external_url:
-            url = self.external_url
-            if 'watch?v=' in url:
-                video_id = url.split('watch?v=')[1].split('&')[0]
-                return f"https://www.youtube.com/embed/{video_id}"
-            elif 'youtu.be/' in url:
-                video_id = url.split('youtu.be/')[1].split('?')[0]
-                return f"https://www.youtube.com/embed/{video_id}"
-        return None
+        video_id = self.get_youtube_id()
+        return f"https://www.youtube.com/embed/{video_id}" if video_id else None
+
+    def get_youtube_thumbnail(self):
+        video_id = self.get_youtube_id()
+        return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else None
 
 
 class Skill(models.Model):

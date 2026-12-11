@@ -10,6 +10,7 @@ class Profile(models.Model):
     github_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
+    youtube_url = models.URLField(blank=True)
     cv = models.CharField(max_length=500, blank=True, null=True, help_text="Cloudinary URL")
     whatsapp = models.CharField(
         max_length=20,

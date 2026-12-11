@@ -12,7 +12,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         # The website button still works because the template reads it from the model.
         fields = [
             'id', 'name', 'title', 'bio', 'photo', 'email',
-            'github_url', 'linkedin_url', 'facebook_url', 'cv',
+            'github_url', 'linkedin_url', 'facebook_url', 'youtube_url', 'cv',
         ]
 
 

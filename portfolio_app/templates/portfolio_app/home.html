@@ -278,6 +278,35 @@
         .slide.video-slide iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .carousel.playing .dots, .carousel.playing .c-count { opacity: 0; }
 
+        /* ── VIDEOS SECTION ── */
+        .videos { padding: clamp(60px, 8vw, 110px) 0; }
+        .vid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
+        .vid-card { display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+        .vid-thumb {
+            position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0f1218;
+            box-shadow: 0 14px 34px rgba(20, 23, 31, 0.14); transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .vid-card:hover .vid-thumb { transform: translateY(-4px); box-shadow: 0 22px 44px rgba(20, 23, 31, 0.2); }
+        .vid-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .vid-card:hover .vid-thumb img { transform: scale(1.05); }
+        .vid-thumb .vs-play { width: 56px; height: 56px; }
+        .vid-thumb .vs-play svg { width: 22px; height: 22px; }
+        .vid-card:hover .vs-play { transform: translate(-50%, -50%) scale(1.1); }
+        .vid-meta { display: flex; flex-direction: column; padding: 0 4px; }
+        .vid-proj { font-weight: 700; font-size: 1.02rem; line-height: 1.3; }
+        .vid-cap { color: var(--ink-soft); font-size: 0.9rem; }
+        .vid-cta { display: flex; justify-content: center; margin-top: 40px; }
+        .pill .yt-ico { width: 24px; height: 24px; margin-right: 10px; flex: none; }
+
+        /* ── VIDEO MODAL ── */
+        .vmodal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.9); align-items: center; justify-content: center; padding: 20px; }
+        .vmodal.active { display: flex; }
+        .vbox { width: min(1000px, 100%); }
+        .vframe { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6); }
+        .vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .vtitle { color: #d1d5db; margin-top: 12px; font-size: 0.95rem; }
+        .vclose { position: absolute; top: 16px; right: 24px; font-size: 2rem; color: #fff; background: none; border: 0; cursor: pointer; }
+
         /* ── GALLERY MOSAIC ── */
         .gallery { padding: clamp(60px, 8vw, 110px) 0 0; }
         .mosaic { column-count: 4; column-gap: 2px; }
@@ -453,6 +482,7 @@
         <nav class="head-nav" aria-label="Sections">
             <a href="#about">About</a>
             <a href="#work">Work</a>
+            <a href="#videos">Videos</a>
             {% if skills %}<a href="#skills">Skills</a>{% endif %}
             {% if experiences or educations %}<a href="#experience">Experience</a>{% endif %}
         </nav>
@@ -598,6 +628,43 @@
         </div>
     </section>
 
+    <!-- ── VIDEOS: every project demo + link to the YouTube channel ── -->
+    <section class="videos" id="videos">
+        <div class="section-head">
+            <h2>Project Demo Videos</h2>
+            <p>Watch walkthroughs of my projects, and find more tutorials on my YouTube channel.</p>
+        </div>
+        <div class="wrap">
+            <div class="vid-grid">
+                {% for project in projects %}
+                    {% for media in project.media_files.all %}
+                        {% if media.media_type == 'youtube' and media.get_youtube_id %}
+                        <button type="button" class="vid-card" data-yt="{{ media.get_youtube_id }}" data-title="{{ media.caption|default:project.title }}">
+                            <span class="vid-thumb">
+                                <img src="{{ media.get_youtube_thumbnail }}" alt="" loading="lazy">
+                                <span class="vs-shade"></span>
+                                <span class="vs-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                            </span>
+                            <span class="vid-meta">
+                                <span class="vid-proj">{{ project.title }}</span>
+                                <span class="vid-cap">{{ media.caption|default:"Project demo" }}</span>
+                            </span>
+                        </button>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% if profile.youtube_url %}
+            <div class="vid-cta">
+                <a class="pill pill-dark yt-channel-btn" href="{{ profile.youtube_url }}" target="_blank" rel="noopener">
+                    <svg class="yt-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0000"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>
+                    Visit my YouTube channel
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
     <!-- ── GALLERY: every image from every project ── -->
     <section class="gallery" id="gallery" aria-label="All project screenshots">
         <div class="section-head">
@@ -736,6 +803,12 @@
                 <span class="c-meta"><span class="c-label">GitHub</span><span class="c-value">View repositories</span></span>
             </a>
             {% endif %}
+            {% if profile.youtube_url %}
+            <a class="c-card" href="{{ profile.youtube_url }}" target="_blank" rel="noopener">
+                <span class="c-ico"><i class="devicon-youtube-plain colored"></i></span>
+                <span class="c-meta"><span class="c-label">YouTube</span><span class="c-value">Watch my videos</span></span>
+            </a>
+            {% endif %}
             {% if profile.facebook_url %}
             <a class="c-card" href="{{ profile.facebook_url }}" target="_blank" rel="noopener">
                 <span class="c-ico"><i class="devicon-facebook-plain colored"></i></span>
@@ -759,6 +832,15 @@
     <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
     <button class="lb-nav lb-next" onclick="event.stopPropagation(); stepGallery(1)" aria-label="Next image">&#10095;</button>
     <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+<!-- ── VIDEO MODAL ── -->
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Project video">
+    <button class="vclose" id="vclose" aria-label="Close video">&#10005;</button>
+    <div class="vbox">
+        <div class="vframe" id="vframe"></div>
+        <div class="vtitle" id="vtitle"></div>
+    </div>
 </div>
 
 <script>
@@ -807,6 +889,18 @@
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         document.querySelectorAll('.cs-extra').forEach(x => { if (!x.children.length) x.remove(); });
+
+        /* Videos section: hide the grid when there are no videos, hide the whole section when there is nothing to show */
+        const vsec = document.getElementById('videos');
+        if (vsec) {
+            const hasCards = vsec.querySelector('.vid-card');
+            const hasChannel = vsec.querySelector('.yt-channel-btn');
+            if (!hasCards) vsec.querySelector('.vid-grid').remove();
+            if (!hasCards && !hasChannel) {
+                vsec.remove();
+                document.querySelectorAll('a[href="#videos"]').forEach(a => a.remove());
+            }
+        }
 
         /* If no project has an image, drop the hero collage column */
         if (!document.querySelector('.art')) document.querySelector('.hero').classList.add('no-art');
@@ -919,6 +1013,30 @@
         const poster = e.target.closest('.vs-poster');
         if (poster) playVideoSlide(poster.closest('.video-slide'));
     });
+
+    /* Demo-video modal: the iframe is created on click and removed on close */
+    const vmodal = document.getElementById('vmodal');
+    const vframe = document.getElementById('vframe');
+    function openVideo(id, title) {
+        stopVideos();
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.setAttribute('allowfullscreen', '');
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.title = title || 'Project video';
+        vframe.replaceChildren(f);
+        document.getElementById('vtitle').textContent = title || '';
+        vmodal.classList.add('active');
+    }
+    function closeVideo() { vmodal.classList.remove('active'); vframe.replaceChildren(); }
+    document.addEventListener('click', e => {
+        const card = e.target.closest('.vid-card');
+        if (card) { openVideo(card.dataset.yt, card.dataset.title); return; }
+        if (e.target === vmodal) closeVideo();
+    });
+    document.getElementById('vclose').addEventListener('click', closeVideo);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && vmodal.classList.contains('active')) closeVideo(); });
 
     /* Sticky header border + back to top */
     const header = document.getElementById('siteHeader');

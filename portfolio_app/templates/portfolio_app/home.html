@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ffffff">
     <meta name="google-site-verification" content="YVbEhOWA3pusm989ACw3Jl7SOOOM8Zu7G2Jg2gPReVI" />
-    <title>{{ profile.name }} — {{ profile.title }}</title>
+    <title>{{ profile.name }} (nawabsakib5) — {{ profile.title }}</title>
     <meta name="description" content="{{ profile.bio|truncatewords:30 }}">
 
     <!-- Link preview (WhatsApp, LinkedIn, Facebook, Slack) -->
@@ -483,6 +483,24 @@
             .lb-prev { left: 8px; } .lb-next { right: 8px; }
         }
     </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "{{ profile.name|escapejs }}",
+      "alternateName": "nawabsakib5",
+      "jobTitle": "{{ profile.title|escapejs }}",
+      "url": "https://nawabsakib5.cadobd.com/",
+      "sameAs": [
+        "https://www.linkedin.com/in/nawabsakib5/",
+        "https://github.com/nawabsakib5",
+        "https://www.instagram.com/nawabsakib05",
+        "https://www.pinterest.com/nawabsakib5",
+        "https://www.tiktok.com/@nawabsakib05"
+      ]
+    }
+    </script>
 </head>
 <body>
 
@@ -855,7 +873,7 @@
     </section>
 </main>
 
-<footer>&copy; {% now "Y" %} {{ profile.name }}</footer>
+<footer>&copy; {% now "Y" %} {{ profile.name }} · nawabsakib5</footer>
 
 <button class="to-top" id="toTop" aria-label="Back to top">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>
